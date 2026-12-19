@@ -17,9 +17,11 @@ x-runner-base: &runner
       args:
         RUNNER_VERSION: ${RUNNER_VERSION:-2.335.1}
         PNPM_VERSION: ${PNPM_VERSION:-10.33.0}
-        # One Chromium revision per @playwright/test pin in use; all three app
-        # repos are on 1.62.1 as of BC-138. See the Dockerfile.
+        # One Chromium revision per @playwright/test pin in use: math 1.62.1,
+        # cards 1.65.0, puzzles 1.65.1 as of BI-71. See the Dockerfile.
         PLAYWRIGHT_VERSION: ${PLAYWRIGHT_VERSION:-1.62.1}
+        PLAYWRIGHT_VERSION_2: ${PLAYWRIGHT_VERSION_2:-1.65.0}
+        PLAYWRIGHT_VERSION_3: ${PLAYWRIGHT_VERSION_3:-1.65.1}
         # Bake the Java/Android-SDK/bundletool build toolchain (amd64 only).
         # Set false in .env for a lean JS/web-only image or an arm64 build.
         INSTALL_ANDROID: ${INSTALL_ANDROID:-true}

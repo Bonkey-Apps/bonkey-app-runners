@@ -12,8 +12,8 @@
 #   CI (all repos, unconditional):
 #     • Node 24, pnpm 10.33.0 (== packageManager)
 #     • Playwright Chromium browsers + their OS libs      → /opt/pw-browsers
-#       ONE revision: 1.62.1, the pin every app repo is on. See the bake
-#       layer below for why the count is load-bearing.
+#       ONE per pin in use: 1.62.1 (math), 1.65.0 (cards), 1.65.1 (puzzles).
+#       See the bake layer below for why the count is load-bearing.
 #     • GitHub CLI (gh), git, ripgrep, fd-find, jq, python3
 #   Android BUILD (INSTALL_ANDROID=true, default):
 #     • OpenJDK 17 (JAVA_HOME exported at runtime by entrypoint.sh)
@@ -42,10 +42,15 @@ FROM ubuntu:24.04
 ARG RUNNER_VERSION=2.335.1
 ARG PNPM_VERSION=10.33.0
 # One Chromium per @playwright/test pin ACTUALLY IN USE across the org's app
-# repos. Cards, puzzles and math are all on 1.62.1 as of BC-138, so one entry
-# suffices. Add a second ARG plus its install line the moment any repo adopts a
-# different pin; remove it only when no repo pins it. See the bake layer below.
+# repos. As of BI-71 (2026-12-19) the repos have drifted apart again:
+#   math    1.62.1  (PLAYWRIGHT_VERSION)
+#   cards   1.65.0  (PLAYWRIGHT_VERSION_2, since BC-361)
+#   puzzles 1.65.1  (PLAYWRIGHT_VERSION_3)
+# Add a further ARG plus its install line the moment any repo adopts a
+# different pin; remove one only when no repo pins it. See the bake layer below.
 ARG PLAYWRIGHT_VERSION=1.62.1
+ARG PLAYWRIGHT_VERSION_2=1.65.0
+ARG PLAYWRIGHT_VERSION_3=1.65.1
 # Android build toolchain (heavy, amd64-only) — set false for a lean JS/web image.
 ARG INSTALL_ANDROID=true
 ARG JAVA_VERSION=17
@@ -142,10 +147,13 @@ RUN set -eux; \
 # Standing rule: bake ONE Chromium PER PIN IN USE. Add on adoption (runner
 # image first, the app's package.json second), and remove only once no repo
 # pins it any more. BC-132 added 1.61.1 alongside 1.62.1 under that rule;
-# BC-138 removed it again once cards, puzzles and math were all on 1.62.1.
+# BC-138 removed it again once cards, puzzles and math were all on 1.62.1;
+# BI-71 added 1.65.0 (cards) and 1.65.1 (puzzles) when they moved on.
 RUN set -eux; \
     mkdir -p "${PLAYWRIGHT_BROWSERS_PATH}"; \
     npx --yes "playwright@${PLAYWRIGHT_VERSION}" install --with-deps chromium; \
+    npx --yes "playwright@${PLAYWRIGHT_VERSION_2}" install --with-deps chromium; \
+    npx --yes "playwright@${PLAYWRIGHT_VERSION_3}" install --with-deps chromium; \
     # Fail the BAKE rather than discovering it as a red e2e job on whichever
     # repo runs first. This asks each pinned Playwright WHERE IT WILL LOOK and
     # asserts that exact directory exists.
@@ -175,7 +183,7 @@ RUN set -eux; \
     # numbers and stays correct when a pin moves. The `for v in` list is the
     # per-pin list of the standing rule above: when a repo adopts a new pin,
     # add its own `playwright@<v> install` line AND an entry here.
-    for v in "${PLAYWRIGHT_VERSION}"; do \
+    for v in "${PLAYWRIGHT_VERSION}" "${PLAYWRIGHT_VERSION_2}" "${PLAYWRIGHT_VERSION_3}"; do \
       for pkg in chromium chromium-headless-shell; do \
         dir="$(npx --yes "playwright@${v}" install --dry-run "${pkg}" \
                  | sed -n 's/.*Install location:[[:space:]]*//p' | head -1)"; \
