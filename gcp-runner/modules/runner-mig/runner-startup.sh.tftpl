@@ -335,14 +335,14 @@ chown -R "$RUNNER_USER:$RUNNER_USER" "$RUNNER_DIR"
 # e2e for every repo on a different pin. (An earlier version of this comment
 # claimed a repo that bumps Playwright "just has that one job fetch the new
 # revision" — that stopped being true when the per-job install was banned.)
-# The repos are not in lockstep: bonkey-cards-app is on 1.62.1 while
-# bonkey-puzzles-app and bonkey-math-app are on it too as of BC-138, so the
-# list has a single entry. The revisions land in separate directories and do
+# The repos are not in lockstep. As of BI-71: bonkey-math-app 1.62.1,
+# bonkey-cards-app 1.65.0, bonkey-puzzles-app 1.65.1, so the list has three
+# entries. The revisions land in separate directories and do
 # not conflict. Add a version here the moment any repo adopts a different pin;
 # drop one only once no repo pins it.
 # ---------------------------------------------------------------------------
 set +e
-PLAYWRIGHT_VERSIONS=("1.62.1")
+PLAYWRIGHT_VERSIONS=("1.62.1" "1.65.0" "1.65.1")
 PW_BROWSERS_DIR="/opt/pw-browsers"
 mkdir -p "$PW_BROWSERS_DIR"
 chown "$RUNNER_USER:$RUNNER_USER" "$PW_BROWSERS_DIR"

@@ -22,7 +22,7 @@ bake miss degrades to today's behavior rather than breaking a job.
 | pnpm | `10.33.0` (== `packageManager`) | global npm | PATH | `setup-js` on-box check |
 | Playwright system libs | `chromium` deps (`playwright install-deps`) | system | — | (already baked) |
 | **GitHub CLI (`gh`)** | apt `stable` channel | system | PATH | `./.github/actions/ensure-gh` |
-| **Playwright Chromium browser** | keyed to `@playwright/test` — **`1.62.1`** (one per pin in use) | `/opt/pw-browsers` (one `chromium-<rev>/` per version) | `PLAYWRIGHT_BROWSERS_PATH` (runner `.env`) | `playwright install chromium` (ci-web-e2e, ci-screenshots) |
+| **Playwright Chromium browser** | keyed to `@playwright/test` — **`1.62.1`**, **`1.65.0`**, **`1.65.1`** (one per pin in use) | `/opt/pw-browsers` (one `chromium-<rev>/` per version) | `PLAYWRIGHT_BROWSERS_PATH` (runner `.env`) | `playwright install chromium` (ci-web-e2e, ci-screenshots) |
 | **Docker Engine** | Debian 12 apt (`docker.io`) | system | PATH; `runner` user in the `docker` group | any job shelling out to `docker`, incl. `build-docker-runner-image.yml` |
 
 **Playwright is baked once per pin in use across the app repos, not once
@@ -31,9 +31,10 @@ overall** (BC-132). Playwright resolves its browser by *revision* —
 `chromium` entry — and the per-job `playwright install` is banned by repo rule,
 so a runner carrying exactly one revision hard-fails e2e for every repo pinned
 to a different `@playwright/test`. These runners serve all three app repos and
-the repos can drift apart during an upgrade. As of BC-138 `bonkey-cards-app`,
-`bonkey-puzzles-app` and `bonkey-math-app` are all on `1.62.1`, so one revision
-is baked.
+the repos can drift apart during an upgrade. As of BI-71 `bonkey-math-app` is on
+`1.62.1`, `bonkey-cards-app` on `1.65.0` and `bonkey-puzzles-app` on `1.65.1`, so
+all three are baked (Playwright may map two pins to the same Chromium revision,
+in which case they share one directory).
 
 The list lives in `PLAYWRIGHT_VERSIONS` in **both** `runner-startup.sh.tftpl`
 copies (root and `modules/runner-mig/`) and as
